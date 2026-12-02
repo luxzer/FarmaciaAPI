@@ -1,0 +1,111 @@
+@page
+@model FarmaciaRazor.Pages.Medicamentos.IndexModel
+@{
+    ViewData["Title"] = "Estante";
+    ViewData["ClaseCuerpo"] = "pagina-estante";
+}
+
+<section class="cabecera-tinta">
+    <div class="contenedor cabecera-tinta-contenido">
+        <div>
+            <p class="antetitulo">Inventario en vivo</p>
+            <h1 class="titulo-pagina">Estante</h1>
+            <p class="tenue-claro">Umbral de stock mínimo: <strong>@Model.Umbral</strong> unidades · Valor del inventario: <strong>@Model.ValorInventario.ToString("C")</strong></p>
+        </div>
+        <a asp-page="Editar" class="boton boton-menta"><span aria-hidden="true">+</span> Nuevo medicamento</a>
+    </div>
+
+    @if (Model.ErrorApi is null)
+    {
+        <div class="estante-escena" data-estante>
+            <canvas id="lienzo-estante" aria-label="Estante 3D con @Model.Medicamentos.Count medicamentos"></canvas>
+            <div class="estante-ficha" data-ficha hidden>
+                <strong data-ficha-nombre></strong>
+                <span data-ficha-lab></span>
+                <span class="estante-ficha-fila"><span data-ficha-precio></span><span data-ficha-stock></span></span>
+                <span class="estante-ficha-etiquetas" data-ficha-etiquetas></span>
+            </div>
+            @if (Model.Medicamentos.Count == 0)
+            {
+                <p class="estante-vacio">Ningún medicamento coincide con la búsqueda.</p>
+            }
+        </div>
+        @* .cshtml.cs -> JavaScript: los datos viajan como JSON dentro de la página. *@
+        <script type="application/json" id="datos-estante">@Json.Serialize(Model.DatosEstante())</script>
+    }
+</section>
+
+<section class="contenedor cuerpo-pagina">
+    @* GET: los valores escritos aquí llegan a Busqueda y Filtro del PageModel. *@
+    <form method="get" class="barra-filtros" role="search">
+        <label class="buscador">
+            <span class="buscador-icono" aria-hidden="true">⌕</span>
+            <input asp-for="Busqueda" type="search" placeholder="Buscar por nombre" aria-label="Buscar medicamentos" />
+        </label>
+        <div class="segmentado" role="radiogroup" aria-label="Filtro">
+            @foreach (var (valor, texto) in FarmaciaRazor.Pages.Medicamentos.IndexModel.Filtros)
+            {
+                <label class="segmentado-opcion">
+                    <input type="radio" name="Filtro" value="@valor" checked="@(Model.Filtro == valor)" data-enviar-al-cambiar />
+                    <span>@texto <small>@(Model.Cuentas.GetValueOrDefault(valor))</small></span>
+                </label>
+            }
+        </div>
+        <button type="submit" class="boton boton-tinta">Buscar</button>
+    </form>
+
+    @if (Model.ErrorApi is not null)
+    {
+        <partial name="_ErrorApi" model="Model.ErrorApi" />
+    }
+    else if (Model.Medicamentos.Count == 0)
+    {
+        <div class="vacio">
+            <p class="vacio-icono" aria-hidden="true">∅</p>
+            <h2>Ningún medicamento coincide</h2>
+            <a asp-page="Index" class="enlace-flecha">Quitar filtros →</a>
+        </div>
+    }
+    else
+    {
+        <div class="rejilla-medicamentos">
+            @foreach (var m in Model.Medicamentos)
+            {
+                var estado = Model.EstadoStock(m);
+                <article class="caja-med revelar @(Model.Resaltar == m.Id ? "resaltada" : "") @(m.Activo ? "" : "inactiva")" style="--tono: @((m.Id * 47) % 360)">
+                    <header class="caja-med-cabeza">
+                        <span class="caja-med-id">#@m.Id.ToString("000")</span>
+                        <strong class="caja-med-precio">@m.Precio.ToString("C")</strong>
+                    </header>
+                    <h3>@m.Nombre</h3>
+                    <p class="caja-med-lab">@m.Laboratorio</p>
+                    @if (!string.IsNullOrWhiteSpace(m.Descripcion))
+                    {
+                        <p class="caja-med-desc">@m.Descripcion</p>
+                    }
+                    <div class="etiquetas">
+                        @if (m.RequiereReceta) { <span class="etiqueta etiqueta-receta">℞ Receta</span> }
+                        @if (m.EstaVencido) { <span class="etiqueta etiqueta-critico">Vencido</span> }
+                        else if (m.VencePronto) { <span class="etiqueta etiqueta-alerta">Vence en @m.DiasParaVencer días</span> }
+                        @if (!m.Activo) { <span class="etiqueta">Inactivo</span> }
+                    </div>
+                    <div class="stock">
+                        <div class="stock-fila">
+                            <span class="stock-estado @estado">@(estado switch { "critico" => "Agotado", "alerta" => "Stock bajo", _ => "Disponible" })</span>
+                            <span class="stock-numero">@m.Stock u.</span>
+                        </div>
+                        <div class="barra"><span class="barra-relleno @estado" style="width: @(Model.PorcentajeStock(m))%"></span></div>
+                    </div>
+                    <footer class="caja-med-pie">
+                        <span class="tenue">Vence @(m.FechaVencimiento?.ToString("dd MMM yyyy") ?? "—")</span>
+                        <a asp-page="Editar" asp-route-id="@m.Id" class="boton boton-contorno boton-chico">Editar</a>
+                    </footer>
+                </article>
+            }
+        </div>
+    }
+</section>
+
+@section Scripts {
+    <script type="module" src="~/js/estante.js" asp-append-version="true"></script>
+}

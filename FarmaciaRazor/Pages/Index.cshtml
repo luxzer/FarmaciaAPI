@@ -1,0 +1,127 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Inicio";
+    ViewData["ClaseCuerpo"] = "pagina-inicio";
+    var mostradores = new[]
+    {
+        (Pagina: "/Medicamentos/Index", Imagen: "blisteres.webp", Numero: "01", Titulo: "Estante 3D", Texto: "Todo el inventario en un estante que puedes girar."),
+        (Pagina: "/Clientes/Index", Imagen: "pastillero.webp", Numero: "02", Titulo: "Clientes", Texto: "La tarjeta de cada paciente, con su contacto protegido."),
+        (Pagina: "/Laboratorio/Index", Imagen: "capsulas.webp", Numero: "03", Titulo: "Laboratorio", Texto: "Dosis pediátricas calculadas por peso."),
+        (Pagina: "/Panel/Index", Imagen: "pastillas.webp", Numero: "04", Titulo: "Panel", Texto: "El pulso de la API y cada movimiento en la base de datos."),
+    };
+}
+
+<section class="hero">
+    <canvas class="hero-lienzo" id="lienzo-helice" aria-hidden="true"></canvas>
+    <div class="contenedor hero-contenido">
+        <p class="hero-sello"><span class="punto-vivo"></span> @Model.Saludo · Santo Domingo</p>
+        <h1 class="hero-titulo">
+            <span class="linea">Farmacia</span>
+            <span class="linea linea-menta">La Salud</span>
+        </h1>
+        <p class="hero-texto">@Model.Farmacia.Lema. Medicamentos con y sin receta, y un farmacéutico que conoce tu historial.</p>
+        <div class="hero-acciones">
+            <a asp-page="/Medicamentos/Index" class="boton boton-menta boton-grande">Ver el estante <span aria-hidden="true">→</span></a>
+            <a asp-page="/Laboratorio/Index" class="boton boton-fantasma boton-grande">Calcular una dosis</a>
+        </div>
+    </div>
+
+    @if (Model.Medicamentos.Count > 0)
+    {
+        <div class="cinta-precios" aria-label="Precios de hoy">
+            <div class="cinta-precios-pista">
+                @for (var vuelta = 0; vuelta < 2; vuelta++)
+                {
+                    foreach (var m in Model.Medicamentos)
+                    {
+                        <span class="cinta-item" aria-hidden="@(vuelta == 1 ? "true" : null)">
+                            <span class="cinta-punto @(m.Stock <= Model.Umbral ? "bajo" : "")"></span>
+                            @m.Nombre
+                            <strong>@m.Precio.ToString("C")</strong>
+                        </span>
+                    }
+                }
+            </div>
+        </div>
+    }
+</section>
+
+@if (Model.ErrorApi is not null)
+{
+    <div class="contenedor seccion-corta">
+        <partial name="_ErrorApi" model="Model.ErrorApi" />
+    </div>
+}
+else
+{
+    <section class="cifras">
+        <div class="contenedor cifras-rejilla">
+            <div class="cifra"><strong data-contar="@Model.Medicamentos.Count">@Model.Medicamentos.Count</strong><span>medicamentos en catálogo</span></div>
+            <div class="cifra"><strong data-contar="@Model.UnidadesEnEstante">@Model.UnidadesEnEstante</strong><span>unidades en estante</span></div>
+            <div class="cifra"><strong data-contar="@Model.TotalClientes">@Model.TotalClientes</strong><span>pacientes registrados</span></div>
+            <div class="cifra cifra-alerta"><strong data-contar="@Model.ConStockBajo">@Model.ConStockBajo</strong><span>con stock bajo</span></div>
+        </div>
+    </section>
+}
+
+<section class="seccion">
+    <div class="contenedor">
+        <header class="seccion-cabecera">
+            <p class="antetitulo">Cuatro mostradores</p>
+            <h2>Entra por donde quieras</h2>
+        </header>
+        <div class="mostradores">
+            @foreach (var m in mostradores)
+            {
+                <a asp-page="@m.Pagina" class="mostrador revelar">
+                    <img src="~/img/@m.Imagen" alt="" loading="lazy" />
+                    <span class="mostrador-numero">@m.Numero</span>
+                    <span class="mostrador-texto">
+                        <strong>@m.Titulo</strong>
+                        <span>@m.Texto</span>
+                    </span>
+                    <span class="mostrador-flecha" aria-hidden="true">↗</span>
+                </a>
+            }
+        </div>
+    </div>
+</section>
+
+@if (Model.MasDisponibles.Count > 0)
+{
+    <section class="seccion seccion-tinta">
+        <div class="contenedor ranking">
+            <header class="seccion-cabecera">
+                <p class="antetitulo">En estante hoy</p>
+                <h2>Lo que más tenemos</h2>
+                <p class="seccion-texto">Unidades disponibles ahora mismo, directo desde la base de datos.</p>
+                <a asp-page="/Medicamentos/Index" class="enlace-flecha">Ver todo el estante →</a>
+            </header>
+            <ol class="barras">
+                @foreach (var m in Model.MasDisponibles)
+                {
+                    var porcentaje = Math.Round(m.Stock * 100.0 / Model.StockMaximo).ToString(System.Globalization.CultureInfo.InvariantCulture);
+                    <li class="revelar">
+                        <span class="barras-nombre">@m.Nombre <small>@m.Laboratorio</small></span>
+                        <span class="barras-pista"><span class="barras-relleno @(m.Stock <= Model.Umbral ? "bajo" : "")" style="--ancho: @(porcentaje)%"></span></span>
+                        <span class="barras-valor">@m.Stock</span>
+                    </li>
+                }
+            </ol>
+        </div>
+    </section>
+}
+
+<section class="banda-visita">
+    <img src="~/img/farmacia-interior.webp" alt="Interior de la farmacia con estanterías de productos" loading="lazy" />
+    <div class="contenedor banda-visita-texto">
+        <p class="antetitulo">Visítanos</p>
+        <h2>@Model.Farmacia.Direccion</h2>
+        <p>@Model.Farmacia.Horario · @Model.Farmacia.Telefono</p>
+    </div>
+</section>
+
+@section Scripts {
+    <script type="module" src="~/js/helice.js" asp-append-version="true"></script>
+}

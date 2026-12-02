@@ -1,0 +1,117 @@
+@page
+@model FarmaciaRazor.Pages.Laboratorio.IndexModel
+@{
+    ViewData["Title"] = "Laboratorio";
+    ViewData["ClaseCuerpo"] = "pagina-laboratorio";
+    var dias = new[] { "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom" };
+    var momentos = new[] { ("manana", "Mañana"), ("tarde", "Tarde"), ("noche", "Noche") };
+    var peso = Model.Peso.ToString(System.Globalization.CultureInfo.InvariantCulture);
+}
+
+<section class="cabecera-tinta">
+    <div class="contenedor cabecera-tinta-contenido">
+        <div>
+            <p class="antetitulo">Herramientas</p>
+            <h1 class="titulo-pagina">Laboratorio</h1>
+            <p class="tenue-claro">Dosis pediátricas por peso y un pastillero para la semana.</p>
+        </div>
+    </div>
+</section>
+
+<section class="contenedor cuerpo-pagina">
+    <div class="laboratorio">
+        <div class="calculadora">
+            <h2 class="titulo-bloque">Calculadora de dosis</h2>
+
+            <div class="segmentado segmentado-grande" role="radiogroup" aria-label="Medicamento">
+                @foreach (var f in Model.Formulas)
+                {
+                    <label class="segmentado-opcion">
+                        <input type="radio" name="formula" value="@f.Clave" checked="@(Model.Formula == f.Clave)" onchange="cambiarFormula(this.value)" />
+                        <span>@f.Nombre</span>
+                    </label>
+                }
+            </div>
+
+            <div class="campo">
+                <label for="peso">Peso del niño</label>
+                <div class="peso">
+                    <input type="range" id="peso-rango" min="2" max="60" step="0.5" value="@peso" oninput="cambiarPeso(this.value)" aria-label="Peso en kilogramos" />
+                    <span class="peso-valor"><input type="number" id="peso" min="2" max="60" step="0.5" value="@peso" oninput="cambiarPeso(this.value)" /> kg</span>
+                </div>
+            </div>
+
+            <div class="campo">
+                <label for="presentacion">Presentación</label>
+                <select id="presentacion" onchange="calcularDosis()"></select>
+            </div>
+
+            <div class="resultado" aria-live="polite">
+                <div class="jeringa" aria-hidden="true">
+                    <svg viewBox="0 0 320 90" class="jeringa-svg">
+                        <rect x="250" y="38" width="62" height="14" rx="3" class="jeringa-embolo" id="jeringa-embolo" />
+                        <rect x="20" y="22" width="232" height="46" rx="10" class="jeringa-cuerpo" />
+                        <rect x="22" y="24" width="0" height="42" rx="8" class="jeringa-liquido" id="jeringa-liquido" />
+                        <rect x="2" y="40" width="20" height="10" rx="2" class="jeringa-punta" />
+                        <g class="jeringa-marcas" id="jeringa-marcas"></g>
+                    </svg>
+                </div>
+                <dl class="resultado-datos">
+                    <div class="resultado-principal"><dt>Por toma</dt><dd><span id="res-ml">—</span><small>mL</small></dd></div>
+                    <div><dt>Equivale a</dt><dd id="res-mg">—</dd></div>
+                    <div><dt>Frecuencia</dt><dd id="res-frecuencia">—</dd></div>
+                    <div><dt>Máximo en 24 h</dt><dd id="res-maximo">—</dd></div>
+                </dl>
+                <p class="resultado-aviso" id="res-aviso" hidden></p>
+            </div>
+            <p class="nota-medica">Referencia educativa con rangos pediátricos habituales. No sustituye la indicación del médico ni del farmacéutico; confirma siempre la dosis antes de administrarla.</p>
+        </div>
+
+        <div class="pastillero">
+            <div class="pastillero-cabeza">
+                <h2 class="titulo-bloque">Pastillero semanal</h2>
+                <div class="anillo" aria-hidden="true">
+                    <svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" class="anillo-fondo" /><circle cx="22" cy="22" r="18" class="anillo-progreso" id="anillo-progreso" /></svg>
+                    <span id="anillo-texto">0%</span>
+                </div>
+            </div>
+            <div class="campo">
+                <label for="pastillero-medicamento">Tratamiento</label>
+                <select id="pastillero-medicamento" onchange="cambiarTratamiento(this.value)">
+                    @foreach (var nombre in Model.NombresMedicamentos)
+                    {
+                        <option>@nombre</option>
+                    }
+                    @if (Model.NombresMedicamentos.Count == 0)
+                    {
+                        <option>Mi tratamiento</option>
+                    }
+                </select>
+            </div>
+            <div class="pastillero-rejilla" role="grid" aria-label="Tomas de la semana">
+                <span></span>
+                @foreach (var d in dias) { <span class="pastillero-dia">@d</span> }
+                @foreach (var (clave, texto) in momentos)
+                {
+                    <span class="pastillero-momento">@texto</span>
+                    @for (var i = 0; i < dias.Length; i++)
+                    {
+                        <button type="button" class="toma toma-@clave" id="toma-@clave-@i" aria-pressed="false"
+                                aria-label="@dias[i], @texto.ToLower()" onclick="marcarToma('@clave', @i)"></button>
+                    }
+                }
+            </div>
+            <div class="pastillero-pie">
+                <span id="pastillero-resumen">0 de 21 tomas</span>
+                <button type="button" class="boton boton-contorno boton-chico" onclick="reiniciarPastillero()">Vaciar semana</button>
+            </div>
+        </div>
+    </div>
+</section>
+
+@* .cshtml.cs -> JavaScript: las fórmulas se escriben como JSON en la página. *@
+<script type="application/json" id="datos-formulas">@Json.Serialize(Model.Formulas)</script>
+
+@section Scripts {
+    <script src="~/js/laboratorio.js" asp-append-version="true"></script>
+}
