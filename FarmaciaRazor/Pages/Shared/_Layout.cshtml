@@ -1,0 +1,43 @@
+@inject IOptions<OpcionesFarmacia> Farmacia
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] · @Farmacia.Value.Nombre</title>
+    <meta name="description" content="@Farmacia.Value.Lema" />
+    <link rel="icon" type="image/svg+xml" href="~/favicon.svg" />
+    <link rel="stylesheet" href="~/css/sitio.css" asp-append-version="true" />
+    @* Las páginas con 3D importan "three" desde wwwroot/lib, sin internet.
+       El "!" evita que el tag helper de .NET 9 reemplace este importmap por el suyo. *@
+    <!script type="importmap">
+        {
+            "imports": {
+                "three": "/lib/three/three.module.min.js",
+                "three/addons/": "/lib/three/addons/"
+            }
+        }
+    </!script>
+</head>
+<body class="@ViewData["ClaseCuerpo"]">
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+    <partial name="_Encabezado" />
+
+    <main id="contenido">
+        @RenderBody()
+    </main>
+
+    <partial name="_PieDePagina" />
+
+    @if (TempData["Aviso"] is string aviso)
+    {
+        <div class="aviso aviso-@(TempData["TipoAviso"] ?? "exito")" role="status" data-aviso>
+            <span class="aviso-icono" aria-hidden="true">@(TempData["TipoAviso"] as string == "error" ? "!" : "✓")</span>
+            <span>@aviso</span>
+        </div>
+    }
+
+    <script src="~/js/sitio.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

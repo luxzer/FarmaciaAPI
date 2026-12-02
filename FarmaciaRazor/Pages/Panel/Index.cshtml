@@ -1,0 +1,135 @@
+@page
+@model FarmaciaRazor.Pages.Panel.IndexModel
+@{
+    ViewData["Title"] = "Panel";
+    var iconos = new Dictionary<string, string> { ["CREATE"] = "+", ["UPDATE"] = "✎", ["DELETE"] = "×" };
+    var textos = new Dictionary<string, string> { ["CREATE"] = "Alta", ["UPDATE"] = "Cambio", ["DELETE"] = "Baja" };
+}
+
+<section class="cabecera-tinta">
+    <div class="contenedor cabecera-tinta-contenido">
+        <div>
+            <p class="antetitulo">Diagnóstico</p>
+            <h1 class="titulo-pagina">Panel de la API</h1>
+        </div>
+        <a asp-page="Index" asp-route-cantidad="@Model.Cantidad" asp-route-entidad="@Model.Entidad" class="boton boton-fantasma">↻ Actualizar</a>
+    </div>
+</section>
+
+<section class="contenedor cuerpo-pagina">
+    @if (Model.ErrorApi is not null)
+    {
+        <partial name="_ErrorApi" model="Model.ErrorApi" />
+    }
+
+    <div class="panel">
+        <article class="panel-bloque panel-salud">
+            <h2 class="titulo-bloque">Estado del servicio</h2>
+            @{
+                var claseEstado = Model.Estado is null ? "caida" : Model.Estado.BaseDatosConectada ? "ok" : "alerta";
+            }
+            <div class="pulso @claseEstado">
+                <svg class="pulso-linea" viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true">
+                    <polyline class="pulso-base" points="0,30 60,30 75,30 85,8 98,52 110,20 120,30 180,30 195,30 205,12 216,48 226,30 300,30" />
+                    <polyline class="pulso-onda" points="0,30 60,30 75,30 85,8 98,52 110,20 120,30 180,30 195,30 205,12 216,48 226,30 300,30" />
+                </svg>
+                <div class="pulso-texto">
+                    <strong>@(Model.Estado is null ? "Sin respuesta" : Model.Estado.BaseDatosConectada ? "Operativa" : "Base de datos sin conexión")</strong>
+                    @if (Model.Estado is not null)
+                    {
+                        <span>Respondió en @Model.MilisegundosRespuesta ms · @Model.Estado.FechaServidor.ToString("dd MMM yyyy, hh:mm tt")</span>
+                    }
+                </div>
+            </div>
+            @if (Model.Estado is { } e)
+            {
+                <dl class="lista-datos">
+                    <div><dt>Farmacia</dt><dd>@e.Farmacia</dd></div>
+                    <div><dt>RNC</dt><dd class="mono">@(e.Rnc ?? "—")</dd></div>
+                    <div><dt>Ciudad</dt><dd>@e.Ciudad</dd></div>
+                    <div><dt>Stock mínimo</dt><dd>@e.StockMinimoConfigurado u.</dd></div>
+                    <div><dt>Auditoría</dt><dd>@(e.AuditoriaHabilitada ? "Habilitada" : "Deshabilitada")</dd></div>
+                    <div><dt>Motor</dt><dd>@e.MotorBaseDatos</dd></div>
+                </dl>
+            }
+        </article>
+
+        <article class="panel-bloque">
+            <h2 class="titulo-bloque">Este sitio</h2>
+            <p class="tenue">Valores leídos de <code>appsettings.json</code> e inyectados con <code>IOptions&lt;OpcionesApi&gt;</code>.</p>
+            <dl class="lista-datos">
+                <div><dt>FarmaciaApi:UrlBase</dt><dd class="mono">@Model.ConfiguracionApi.UrlBase</dd></div>
+                <div><dt>TiempoEsperaSegundos</dt><dd class="mono">@Model.ConfiguracionApi.TiempoEsperaSegundos s</dd></div>
+                <div><dt>SegundosCacheEstado</dt><dd class="mono">@Model.ConfiguracionApi.SegundosCacheEstado s</dd></div>
+                <div><dt>Entorno</dt><dd class="mono">@Model.Entorno</dd></div>
+            </dl>
+
+            <h2 class="titulo-bloque titulo-separado">Stock bajo</h2>
+            @if (Model.StockBajo is { Total: > 0 } sb)
+            {
+                <ul class="lista-stock">
+                    @foreach (var m in sb.Medicamentos)
+                    {
+                        var porcentaje = Math.Min(100, m.Stock * 100 / Math.Max(1, sb.Umbral));
+                        <li>
+                            <a asp-page="/Medicamentos/Editar" asp-route-id="@m.Id">
+                                <span class="stock-fila"><span>@m.Nombre</span><span class="stock-estado alerta">@m.Stock / @sb.Umbral</span></span>
+                                <span class="barra"><span class="barra-relleno alerta" style="width: @(porcentaje)%"></span></span>
+                            </a>
+                        </li>
+                    }
+                </ul>
+            }
+            else if (Model.StockBajo is not null)
+            {
+                <p class="tenue">Todo el inventario está sobre el mínimo.</p>
+            }
+        </article>
+
+        <article class="panel-bloque panel-ancho">
+            <div class="panel-bloque-cabeza">
+                <h2 class="titulo-bloque">Bitácora de auditoría</h2>
+                <form method="get" class="panel-filtros">
+                    <div class="segmentado" role="radiogroup" aria-label="Entidad">
+                        @foreach (var (valor, texto) in new[] { ("todas", "Todas"), ("medicamentos", "Medicamentos"), ("clientes", "Clientes") })
+                        {
+                            <label class="segmentado-opcion">
+                                <input type="radio" name="Entidad" value="@valor" checked="@(Model.Entidad == valor)" data-enviar-al-cambiar />
+                                <span>@texto</span>
+                            </label>
+                        }
+                    </div>
+                    <label class="selector-cantidad">
+                        <span>Últimos</span>
+                        <select asp-for="Cantidad" data-enviar-al-cambiar>
+                            <option value="5">5</option>
+                            <option value="15">15</option>
+                            <option value="50">50</option>
+                            <option value="200">200</option>
+                        </select>
+                    </label>
+                </form>
+            </div>
+            @if (Model.Auditoria.Count == 0)
+            {
+                <p class="tenue">Sin movimientos.</p>
+            }
+            else
+            {
+                <ol class="linea-tiempo">
+                    @foreach (var r in Model.Auditoria)
+                    {
+                        <li class="op-@r.Operacion.ToLowerInvariant() revelar">
+                            <span class="linea-tiempo-icono" aria-hidden="true">@iconos.GetValueOrDefault(r.Operacion, "•")</span>
+                            <div>
+                                <p>@r.Detalle</p>
+                                <span class="tenue">@textos.GetValueOrDefault(r.Operacion, r.Operacion) · @r.Entidad #@r.IdRegistro · @r.Usuario</span>
+                            </div>
+                            <time class="tenue">@r.Fecha.ToString("dd MMM, hh:mm tt")</time>
+                        </li>
+                    }
+                </ol>
+            }
+        </article>
+    </div>
+</section>

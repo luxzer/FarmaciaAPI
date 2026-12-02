@@ -1,0 +1,10 @@
+@page
+@{
+    ViewData["Title"] = "No encontrada";
+    Response.StatusCode = 404;
+}
+<section class="contenedor pagina-error">
+    <p class="pagina-error-codigo" aria-hidden="true">404</p>
+    <h1>Esta página no está en el estante</h1>
+    <a asp-page="/Index" class="boton boton-tinta">← Volver al inicio</a>
+</section>

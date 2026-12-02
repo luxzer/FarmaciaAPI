@@ -1,0 +1,9 @@
+@model FarmaciaRazor.Modelos.EstadoApi?
+@{
+    var clase = Model is null ? "caida" : Model.BaseDatosConectada ? "ok" : "alerta";
+    var texto = Model is null ? "API sin conexión" : Model.BaseDatosConectada ? "API conectada" : "API sin base de datos";
+}
+<a asp-page="/Panel" class="estado-api @clase" title="@texto" aria-label="@texto">
+    <span class="estado-api-punto"></span>
+    <span class="estado-api-texto">API</span>
+</a>

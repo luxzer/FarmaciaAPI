@@ -7,6 +7,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FarmaciaAPI", "FarmaciaAPI\
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FarmaciaWeb", "FarmaciaWeb\FarmaciaWeb.csproj", "{3CEDBE76-1D96-4CEB-AA33-5D6C54D07E35}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FarmaciaRazor", "FarmaciaRazor\FarmaciaRazor.csproj", "{FFFEC123-C21B-41E4-BA4C-12ED764CAACE}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -41,6 +43,18 @@ Global
 		{3CEDBE76-1D96-4CEB-AA33-5D6C54D07E35}.Release|x64.Build.0 = Release|Any CPU
 		{3CEDBE76-1D96-4CEB-AA33-5D6C54D07E35}.Release|x86.ActiveCfg = Release|Any CPU
 		{3CEDBE76-1D96-4CEB-AA33-5D6C54D07E35}.Release|x86.Build.0 = Release|Any CPU
+		{FFFEC123-C21B-41E4-BA4C-12ED764CAACE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FFFEC123-C21B-41E4-BA4C-12ED764CAACE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FFFEC123-C21B-41E4-BA4C-12ED764CAACE}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{FFFEC123-C21B-41E4-BA4C-12ED764CAACE}.Debug|x64.Build.0 = Debug|Any CPU
+		{FFFEC123-C21B-41E4-BA4C-12ED764CAACE}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{FFFEC123-C21B-41E4-BA4C-12ED764CAACE}.Debug|x86.Build.0 = Debug|Any CPU
+		{FFFEC123-C21B-41E4-BA4C-12ED764CAACE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FFFEC123-C21B-41E4-BA4C-12ED764CAACE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{FFFEC123-C21B-41E4-BA4C-12ED764CAACE}.Release|x64.ActiveCfg = Release|Any CPU
+		{FFFEC123-C21B-41E4-BA4C-12ED764CAACE}.Release|x64.Build.0 = Release|Any CPU
+		{FFFEC123-C21B-41E4-BA4C-12ED764CAACE}.Release|x86.ActiveCfg = Release|Any CPU
+		{FFFEC123-C21B-41E4-BA4C-12ED764CAACE}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

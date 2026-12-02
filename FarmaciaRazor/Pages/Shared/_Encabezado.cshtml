@@ -1,0 +1,43 @@
+@inject IOptions<OpcionesFarmacia> Farmacia
+@{
+    var pagina = ViewContext.RouteData.Values["page"]?.ToString() ?? "";
+    string Activo(string ruta) =>
+        (ruta == "/Index" ? pagina == "/Index" : pagina.StartsWith(ruta)) ? "activo" : "";
+    var enlaces = new (string Ruta, string Texto)[]
+    {
+        ("/Index", "Inicio"),
+        ("/Medicamentos", "Estante"),
+        ("/Clientes", "Clientes"),
+        ("/Laboratorio", "Laboratorio"),
+        ("/Panel", "Panel"),
+    };
+}
+<header class="encabezado" data-encabezado>
+    <div class="contenedor encabezado-barra">
+        <a asp-page="/Index" class="marca">
+            <img src="~/img/logo.svg" alt="" width="36" height="36" />
+            <span class="marca-texto">
+                <span>Farmacia</span>
+                <strong>La Salud</strong>
+            </span>
+        </a>
+
+        <nav class="navegacion" id="navegacion" aria-label="Principal">
+            @foreach (var (ruta, texto) in enlaces)
+            {
+                <a asp-page="@(ruta == "/Index" ? ruta : ruta + "/Index")" class="@Activo(ruta)"
+                   aria-current="@(Activo(ruta) == "activo" ? "page" : null)">@texto</a>
+            }
+        </nav>
+
+        <div class="encabezado-acciones">
+            <vc:estado-api />
+            <a asp-page="/Medicamentos/Editar" class="boton boton-menta boton-chico solo-escritorio">
+                <span aria-hidden="true">+</span> Nuevo
+            </a>
+            <button type="button" class="boton-menu" aria-controls="navegacion" aria-expanded="false" aria-label="Abrir menú" data-boton-menu>
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+    </div>
+</header>

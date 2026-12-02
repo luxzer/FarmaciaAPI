@@ -1,0 +1,54 @@
+@inject IOptions<OpcionesFarmacia> Farmacia
+@{ var f = Farmacia.Value; }
+<footer class="pie">
+    <div class="pie-cinta" aria-hidden="true">
+        <div class="pie-cinta-pista">
+            @for (var i = 0; i < 4; i++)
+            {
+                <span>@f.Nombre</span><span class="cruz">✚</span><span class="hueca">Razor Pages</span><span class="cruz">✚</span>
+            }
+        </div>
+    </div>
+
+    <div class="contenedor pie-rejilla">
+        <div class="pie-marca">
+            <a asp-page="/Index" class="marca">
+                <img src="~/img/logo.svg" alt="" width="36" height="36" />
+                <span class="marca-texto"><span>Farmacia</span><strong>La Salud</strong></span>
+            </a>
+            <p>@f.Lema.</p>
+        </div>
+        <div>
+            <h2>Visítanos</h2>
+            <ul>
+                <li>@f.Direccion</li>
+                <li><a href="tel:@f.Telefono.Replace("-", "")">@f.Telefono</a></li>
+                <li><a href="mailto:@f.Correo">@f.Correo</a></li>
+                <li>@f.Horario</li>
+            </ul>
+        </div>
+        <div>
+            <h2>Secciones</h2>
+            <ul>
+                <li><a asp-page="/Medicamentos/Index">Estante de medicamentos</a></li>
+                <li><a asp-page="/Clientes/Index">Clientes</a></li>
+                <li><a asp-page="/Laboratorio/Index">Laboratorio de dosis</a></li>
+                <li><a asp-page="/Panel/Index">Panel de la API</a></li>
+            </ul>
+        </div>
+        <div>
+            <h2>Equipo</h2>
+            <ul>
+                @foreach (var integrante in f.Equipo)
+                {
+                    <li>@integrante</li>
+                }
+            </ul>
+        </div>
+    </div>
+
+    <div class="contenedor pie-legal">
+        <span>© @DateTime.Now.Year @f.Nombre</span>
+        <span>ASP.NET Core 9 · Razor Pages · Three.js · MySQL 8.4</span>
+    </div>
+</footer>

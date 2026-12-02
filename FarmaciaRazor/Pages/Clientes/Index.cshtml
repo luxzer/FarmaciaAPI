@@ -1,0 +1,87 @@
+@page
+@model FarmaciaRazor.Pages.Clientes.IndexModel
+@{
+    ViewData["Title"] = "Clientes";
+}
+
+<section class="cabecera-tinta">
+    <div class="contenedor cabecera-tinta-contenido">
+        <div>
+            <p class="antetitulo">Pacientes</p>
+            <h1 class="titulo-pagina">Clientes</h1>
+        </div>
+        @if (Model.ErrorApi is null)
+        {
+            <dl class="metricas">
+                <div><dt>Registrados</dt><dd data-contar="@Model.Total">@Model.Total</dd></div>
+                <div><dt>Activos</dt><dd data-contar="@Model.Activos">@Model.Activos</dd></div>
+                <div><dt>Edad promedio</dt><dd>@Model.EdadPromedio.ToString("0")</dd></div>
+            </dl>
+        }
+    </div>
+</section>
+
+<section class="contenedor cuerpo-pagina">
+    <form method="get" class="barra-filtros" role="search">
+        <label class="buscador">
+            <span class="buscador-icono" aria-hidden="true">⌕</span>
+            <input asp-for="Buscar" type="search" placeholder="Nombre, apellido o documento" aria-label="Buscar clientes" />
+        </label>
+        <div class="segmentado" role="radiogroup" aria-label="Estado">
+            @foreach (var (valor, texto) in new[] { ("todos", "Todos"), ("activos", "Activos"), ("inactivos", "Inactivos") })
+            {
+                <label class="segmentado-opcion">
+                    <input type="radio" name="Estado" value="@valor" checked="@(Model.Estado == valor)" data-enviar-al-cambiar />
+                    <span>@texto</span>
+                </label>
+            }
+        </div>
+        <button type="submit" class="boton boton-tinta">Buscar</button>
+    </form>
+
+    @if (Model.ErrorApi is not null)
+    {
+        <partial name="_ErrorApi" model="Model.ErrorApi" />
+    }
+    else if (Model.Clientes.Count == 0)
+    {
+        <div class="vacio">
+            <p class="vacio-icono" aria-hidden="true">∅</p>
+            <h2>Ningún cliente coincide</h2>
+            <a asp-page="Index" class="enlace-flecha">Ver todos →</a>
+        </div>
+    }
+    else
+    {
+        <div class="rejilla-carnets">
+            @foreach (var c in Model.Clientes)
+            {
+                <button type="button" class="carnet revelar @(c.Activo ? "" : "inactivo")" style="--tono: @FarmaciaRazor.Pages.Clientes.IndexModel.Tono(c)"
+                        aria-pressed="false" aria-label="Tarjeta de @c.NombreCompleto. Pulsa para ver el contacto." data-carnet>
+                    <span class="carnet-giro">
+                        <span class="carnet-cara carnet-frente">
+                            <span class="carnet-cabeza">
+                                <span class="carnet-marca">✚ La Salud</span>
+                                <span class="carnet-chip" aria-hidden="true"></span>
+                            </span>
+                            <span class="carnet-avatar">@c.Iniciales</span>
+                            <span class="carnet-nombre">@c.NombreCompleto</span>
+                            <span class="carnet-pie">
+                                <span><small>Documento</small>@c.Documento</span>
+                                <span><small>Edad</small>@(c.Edad?.ToString() ?? "—")</span>
+                                <span><small>Desde</small>@c.FechaRegistro.ToString("MM/yy")</span>
+                            </span>
+                        </span>
+                        <span class="carnet-cara carnet-reverso">
+                            <span class="carnet-banda" aria-hidden="true"></span>
+                            <span class="carnet-dato"><small>Teléfono</small>@(c.Telefono ?? "—")</span>
+                            <span class="carnet-dato"><small>Correo</small>@(c.Email ?? "—")</span>
+                            <span class="carnet-dato"><small>Dirección</small>@(c.Direccion ?? "—")</span>
+                            <span class="carnet-estado">@(c.Activo ? "● Activo" : "○ Inactivo")</span>
+                        </span>
+                    </span>
+                </button>
+            }
+        </div>
+    }
+</section>

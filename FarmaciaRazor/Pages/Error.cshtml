@@ -1,0 +1,14 @@
+@page
+@model ErrorModel
+@{
+    ViewData["Title"] = "Error";
+}
+<section class="contenedor pagina-error">
+    <p class="pagina-error-codigo" aria-hidden="true">500</p>
+    <h1>Algo salió mal</h1>
+    @if (Model.ShowRequestId)
+    {
+        <p class="tenue">Código de la solicitud: <code>@Model.RequestId</code></p>
+    }
+    <a asp-page="/Index" class="boton boton-tinta">← Volver al inicio</a>
+</section>
